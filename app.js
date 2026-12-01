@@ -40,10 +40,10 @@ function buildPhases(settings) {
 }
 
 function renderPhase() {
-  const phase = phases[phaseIndex];
+  const phase = phases[phaseIndex] || { name: '准备开始', seconds: 0 };
   phaseLabel.textContent = running ? phase.name : '准备开始';
   countdown.textContent = String(remaining);
-  cycleText.textContent = `第 ${Math.min(completedCycles + 1, targetCycles)} / ${targetCycles} 组`;
+  cycleText.textContent = `第 ${Math.min(completedCycles + 1, targetCycles || 1)} / ${targetCycles || 1} 组`;
 }
 
 function updateButtons() {
