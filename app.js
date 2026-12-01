@@ -1,18 +1,25 @@
+const STORAGE_KEY = 'breathe-practice-history-v1';
+
 const startButton = document.getElementById('start-button');
 const stopButton = document.getElementById('stop-button');
+const pauseButton = document.getElementById('pause-button');
 const notifyButton = document.getElementById('notify-button');
 const phaseLabel = document.getElementById('phase-label');
 const countdown = document.getElementById('countdown');
 const cycleText = document.getElementById('cycle-text');
+const historyList = document.getElementById('practice-history');
+const previewText = document.getElementById('phase-preview');
 
 let practiceTimer = null;
 let reminderTimer = null;
 let running = false;
+let paused = false;
 let phases = [];
 let phaseIndex = 0;
 let remaining = 0;
 let completedCycles = 0;
 let targetCycles = 0;
+let history = loadHistory();
 
 function readNumber(id, fallback, min, max) {
   const value = Number(document.getElementById(id).value);
@@ -39,6 +46,41 @@ function buildPhases(settings) {
   return list;
 }
 
+function loadHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(saved) ? saved.filter((item) => item && typeof item.cycles === 'number') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-20)));
+}
+
+function renderHistory() {
+  if (history.length === 0) {
+    historyList.innerHTML = '<li class="empty">暂无练习记录</li>';
+    return;
+  }
+
+  historyList.innerHTML = history
+    .slice(-8)
+    .reverse()
+    .map((item) => {
+      const time = new Date(item.timestamp).toLocaleString('zh-CN', { hour12: false });
+      return `<li>完成 ${item.cycles} 组 · ${time}</li>`;
+    })
+    .join('');
+}
+
+function renderPreview() {
+  const settings = readSettings();
+  phases = buildPhases(settings);
+  previewText.textContent = phases.map((phase) => `${phase.name} ${phase.seconds} 秒`).join(' → ');
+}
+
 function renderPhase() {
   const phase = phases[phaseIndex] || { name: '准备开始', seconds: 0 };
   phaseLabel.textContent = running ? phase.name : '准备开始';
@@ -49,6 +91,8 @@ function renderPhase() {
 function updateButtons() {
   startButton.disabled = running;
   stopButton.disabled = !running;
+  pauseButton.disabled = !running;
+  pauseButton.textContent = paused ? '继续' : '暂停';
 }
 
 function sendReminder() {
@@ -74,6 +118,10 @@ function clearTimers() {
 function finishPractice() {
   clearTimers();
   running = false;
+  paused = false;
+  history.push({ cycles: targetCycles, timestamp: Date.now() });
+  saveHistory();
+  renderHistory();
   phaseLabel.textContent = '练习完成';
   countdown.textContent = '0';
   cycleText.textContent = `共 ${targetCycles} 组`;
@@ -81,6 +129,8 @@ function finishPractice() {
 }
 
 function tick() {
+  if (paused) return;
+
   remaining -= 1;
 
   if (remaining > 0) {
@@ -114,6 +164,7 @@ function startPractice() {
   targetCycles = settings.cycles;
   remaining = phases[0].seconds;
   running = true;
+  paused = false;
 
   practiceTimer = setInterval(tick, 1000);
 
@@ -128,9 +179,16 @@ function startPractice() {
 function stopPractice() {
   clearTimers();
   running = false;
+  paused = false;
   phaseLabel.textContent = '准备开始';
   countdown.textContent = '0';
   cycleText.textContent = `共 ${targetCycles || readSettings().cycles} 组`;
+  updateButtons();
+}
+
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
   updateButtons();
 }
 
@@ -147,7 +205,12 @@ async function requestNotificationPermission() {
 
 startButton.addEventListener('click', startPractice);
 stopButton.addEventListener('click', stopPractice);
+pauseButton.addEventListener('click', togglePause);
 notifyButton.addEventListener('click', requestNotificationPermission);
+
+['inhale', 'hold', 'exhale', 'cycles', 'reminder'].forEach((id) => {
+  document.getElementById(id).addEventListener('input', renderPreview);
+});
 
 if (typeof Notification !== 'undefined') {
   notifyButton.textContent =
@@ -156,5 +219,7 @@ if (typeof Notification !== 'undefined') {
   notifyButton.textContent = '当前环境不支持通知';
 }
 
+renderPreview();
+renderHistory();
 renderPhase();
 updateButtons();

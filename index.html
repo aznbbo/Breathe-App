@@ -42,11 +42,18 @@
           <div class="countdown" id="countdown">0</div>
         </div>
         <p class="cycle-text" id="cycle-text">共 0 组</p>
+        <p class="phase-preview" id="phase-preview"></p>
         <div class="actions">
           <button id="start-button" type="button">开始练习</button>
+          <button id="pause-button" type="button" disabled>暂停</button>
           <button id="stop-button" type="button" disabled>停止</button>
           <button id="notify-button" type="button">开启提醒通知</button>
         </div>
+      </section>
+
+      <section class="history-card" aria-label="练习记录">
+        <h2>练习记录</h2>
+        <ul id="practice-history" class="history-list"></ul>
       </section>
     </main>
 
