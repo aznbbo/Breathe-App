@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Breathe-App 呼吸练习</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1>Breathe-App</h1>
+        <p>练习时使用的呼吸提醒与节奏引导工具。</p>
+      </header>
+
+      <section class="settings-card" aria-label="练习设置">
+        <label>
+          吸气（秒）
+          <input id="inhale" type="number" min="1" max="20" value="4" />
+        </label>
+        <label>
+          屏息（秒）
+          <input id="hold" type="number" min="0" max="20" value="4" />
+        </label>
+        <label>
+          呼气（秒）
+          <input id="exhale" type="number" min="1" max="20" value="6" />
+        </label>
+        <label>
+          练习组数
+          <input id="cycles" type="number" min="1" max="50" value="5" />
+        </label>
+        <label>
+          提醒间隔（分钟，0 为关闭）
+          <input id="reminder" type="number" min="0" max="180" value="30" />
+        </label>
+      </section>
+
+      <section class="breath-card" aria-label="呼吸练习">
+        <div class="breath-circle" id="breath-circle">
+          <div class="phase-label" id="phase-label">准备开始</div>
+          <div class="countdown" id="countdown">0</div>
+        </div>
+        <p class="cycle-text" id="cycle-text">共 0 组</p>
+        <p class="phase-preview" id="phase-preview"></p>
+        <div class="actions">
+          <button id="start-button" type="button">开始练习</button>
+          <button id="pause-button" type="button" disabled>暂停</button>
+          <button id="stop-button" type="button" disabled>停止</button>
+          <button id="notify-button" type="button">开启提醒通知</button>
+        </div>
+      </section>
+
+      <section class="history-card" aria-label="练习记录">
+        <h2>练习记录</h2>
+        <ul id="practice-history" class="history-list"></ul>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
